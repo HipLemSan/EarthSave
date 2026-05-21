@@ -1,0 +1,2411 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Чистая планета: Интерактивная стратегия</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #1a5f7a;
+            --secondary-color: #2a9d8f;
+            --accent-color: #e76f51;
+            --light-bg: #f0f7f4;
+            --text-dark: #2d3436;
+            --text-light: #636e72;
+            --white: #ffffff;
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 20px 40px rgba(0, 0, 0, 0.15);
+            --danger-color: #d63031;
+            --success-color: #00b894;
+        }
+
+        body.dark-theme {
+            --light-bg: #121212;
+            --text-dark: #e4e6eb;
+            --text-light: #b0b3b8;
+            --white: #1e1e1e;
+            --glass-bg: rgba(30, 30, 30, 0.95);
+            --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.4);
+            --shadow-hover: 0 20px 40px rgba(0, 0, 0, 0.5);
+            --primary-color: #4fa3c1;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-dark);
+            line-height: 1.7;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .eco-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            border-radius: 50%;
+            will-change: transform, opacity;
+            animation: particleFade 1s forwards;
+        }
+
+        @keyframes particleFade {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(0) translateY(-20px); opacity: 0; }
+        }
+
+        #progress-bar {
+            position: fixed;
+            top: 0; left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            z-index: 10000;
+            width: 0%;
+            transition: width 0.1s;
+        }
+
+        .bg-shapes {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.05;
+            will-change: transform;
+            animation: float 20s infinite linear;
+        }
+        .shape-1 { width: 600px; height: 600px; background: var(--primary-color); top: -200px; left: -100px; }
+        .shape-2 { width: 400px; height: 400px; background: var(--secondary-color); bottom: -100px; right: -50px; animation-delay: -5s; }
+        .shape-3 { width: 300px; height: 300px; background: var(--accent-color); top: 40%; left: 60%; animation-delay: -10s; }
+
+        body.dark-theme .shape { opacity: 0.03; }
+
+        @keyframes float {
+            0% { transform: rotate(0deg) translate(20px) rotate(0deg); }
+            100% { transform: rotate(360deg) translate(20px) rotate(-360deg); }
+        }
+
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(42, 157, 143, 0.15), transparent);
+            will-change: transform, opacity;
+            animation: rise 18s infinite ease-in;
+        }
+        .bubble-1 { width: 100px; height: 100px; left: 10%; animation-duration: 15s; }
+        .bubble-2 { width: 60px; height: 60px; left: 30%; animation-duration: 20s; animation-delay: 3s; }
+        .bubble-3 { width: 150px; height: 150px; left: 70%; animation-duration: 25s; animation-delay: 7s; }
+        .bubble-4 { width: 40px; height: 40px; left: 50%; animation-duration: 12s; animation-delay: 1s; }
+        .bubble-5 { width: 80px; height: 80px; left: 85%; animation-duration: 22s; animation-delay: 5s; }
+
+        @keyframes rise {
+            0% { bottom: -150px; transform: translateX(0) rotate(0deg); opacity: 0.4; }
+            50% { opacity: 0.8; }
+            100% { bottom: 110vh; transform: translateX(100px) rotate(360deg); opacity: 0; }
+        }
+
+        .leaf {
+            position: absolute;
+            top: -50px;
+            color: rgba(42, 157, 143, 0.4);
+            will-change: transform, opacity;
+            animation: fallingLeaves linear infinite;
+            z-index: -1;
+            pointer-events: none;
+            display: flex;
+        }
+
+        .leaf-1 { left: 10%; font-size: 24px; animation-duration: 15s; }
+        .leaf-2 { left: 30%; font-size: 18px; animation-duration: 20s; animation-delay: 3s; }
+        .leaf-3 { left: 50%; font-size: 30px; animation-duration: 18s; animation-delay: 7s; }
+        .leaf-4 { left: 70%; font-size: 22px; animation-duration: 22s; animation-delay: 1s; }
+        .leaf-5 { left: 90%; font-size: 16px; animation-duration: 16s; animation-delay: 5s; }
+        .leaf-6 { left: 20%; font-size: 20px; animation-duration: 19s; animation-delay: 10s; }
+        .leaf-7 { left: 60%; font-size: 26px; animation-duration: 21s; animation-delay: 8s; }
+        .leaf-8 { left: 80%; font-size: 14px; animation-duration: 17s; animation-delay: 2s; }
+
+        @keyframes fallingLeaves {
+            0% { top: -10%; opacity: 0; transform: rotate(0deg) translateX(0); }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 110%; opacity: 0; transform: rotate(720deg) translateX(100px); }
+        }
+
+        .glow-point {
+            position: absolute;
+            width: 200px; height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(231, 111, 81, 0.15) 0%, transparent 70%);
+            will-change: transform, opacity;
+            animation: pulseGlow 8s infinite alternate ease-in-out;
+        }
+        .glow-1 { top: 20%; left: 10%; }
+        .glow-2 { top: 60%; left: 80%; animation-delay: 4s; width: 300px; height: 300px; }
+        .glow-3 { top: 80%; left: 30%; animation-delay: 2s; width: 150px; height: 150px; background: radial-gradient(circle, rgba(26, 95, 122, 0.15) 0%, transparent 70%); }
+
+        @keyframes pulseGlow {
+            0% { transform: scale(1); opacity: 0.3; }
+            100% { transform: scale(1.5); opacity: 0.6; }
+        }
+
+        .container { width: 90%; max-width: 1200px; margin: 0 auto; padding: 0 15px; }
+
+        header {
+            background: rgba(255, 255, 255, 0);
+            padding: 20px 0;
+            position: fixed;
+            width: 100%; top: 0;
+            z-index: 1000;
+            transition: all 0.4s ease;
+        }
+
+        header.scrolled {
+            background: var(--glass-bg);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            padding: 10px 0;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo { display: flex; align-items: center; gap: 15px; z-index: 1001; }
+
+        .logo-icon {
+            font-size: 2.5rem;
+            color: var(--secondary-color);
+            transition: transform 0.3s;
+        }
+        .logo:hover .logo-icon { transform: rotate(20deg); }
+        .logo h1 { font-size: 1.5rem; font-weight: 700; color: var(--text-dark); }
+        header.scrolled .logo h1 { font-size: 1.3rem; }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        nav ul { display: flex; list-style: none; gap: 30px; }
+
+        nav a {
+            color: var(--text-dark);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            position: relative;
+            padding: 5px 0;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 0; height: 2px;
+            background: var(--secondary-color);
+            transition: width 0.3s;
+        }
+        nav a:hover::after { width: 100%; }
+
+        #theme-toggle {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            color: var(--text-dark);
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            order: 2;
+        }
+        
+        body.dark-theme #theme-toggle {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            color: var(--text-dark);
+        }
+
+        #theme-toggle:hover {
+            background: var(--secondary-color);
+            color: white;
+            transform: rotate(15deg);
+        }
+
+        .burger-menu {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-dark);
+            cursor: pointer;
+            z-index: 1002;
+            order: 3;
+        }
+
+        .hero {
+            height: 100vh;
+            min-height: 700px;
+            background: linear-gradient(135deg, rgba(26, 95, 122, 0.85), rgba(42, 157, 143, 0.9)), url('https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?ixlib=rb-4.0.3&auto=format&fit=crop&w=1500&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: white;
+            display: flex;
+            align-items: center;
+            text-align: center;
+        }
+
+        .hero-content { max-width: 900px; margin: 0 auto; padding: 20px; }
+
+        .hero h2 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            font-weight: 800;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            line-height: 1.2;
+        }
+
+        .hero p { font-size: 1.3rem; max-width: 700px; margin: 0 auto 40px; opacity: 0.9; }
+
+        .cta-button {
+            display: inline-block;
+            background-color: var(--accent-color);
+            color: white;
+            padding: 15px 40px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            border: none;
+            cursor: pointer;
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: 0.5s;
+        }
+        .cta-button:hover::before { left: 100%; }
+        .cta-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero-buttons { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+
+        .section-title {
+            text-align: center;
+            color: var(--primary-color);
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 60px; height: 4px;
+            background: var(--secondary-color);
+            margin: 15px auto 0;
+            border-radius: 2px;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-light);
+            max-width: 700px;
+            margin: 0 auto 60px;
+            font-size: 1.1rem;
+        }
+
+        .strategies {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            margin-bottom: 80px;
+        }
+
+        .strategy-card {
+            background: var(--white);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow-soft);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.3s;
+            display: flex;
+            flex-direction: column;
+            transform-style: preserve-3d;
+        }
+        .strategy-card:hover { box-shadow: var(--shadow-hover); }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 30px;
+        }
+        .card-header i { font-size: 3rem; margin-bottom: 15px; display: block; opacity: 0.9; }
+        .card-header h3 { font-size: 1.6rem; }
+
+        .card-content { padding: 30px; flex-grow: 1; display: flex; flex-direction: column; }
+        .card-content ul { list-style: none; }
+        .card-content li {
+            margin-bottom: 15px;
+            padding-left: 25px;
+            position: relative;
+            color: var(--text-light);
+        }
+        .card-content li::before {
+            content: '●';
+            color: var(--secondary-color);
+            font-size: 0.8rem;
+            position: absolute;
+            left: 0; top: 2px;
+        }
+
+        /* --- Кнопка "Подробнее" в карточках --- */
+        .card-detail-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: auto;
+            padding-top: 20px;
+            background: none;
+            border: none;
+            color: var(--secondary-color);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        .card-detail-btn i {
+            transition: transform 0.3s;
+            font-size: 0.85rem;
+        }
+        .card-detail-btn:hover {
+            color: var(--accent-color);
+        }
+        .card-detail-btn:hover i {
+            transform: translateX(5px);
+        }
+
+        /* =============================================
+           МОДАЛЬНОЕ ОКНО «ПОДРОБНО» ДЛЯ СТРАТЕГИЙ
+           ============================================= */
+        .detail-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(6px);
+            z-index: 10001;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .detail-overlay.active { display: flex; }
+
+        .detail-modal {
+            background: var(--white);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 780px;
+            max-height: 88vh;
+            overflow-y: auto;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.3);
+            position: relative;
+            animation: detailIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .detail-modal::-webkit-scrollbar { width: 6px; }
+        .detail-modal::-webkit-scrollbar-track { background: transparent; }
+        .detail-modal::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 3px; }
+
+        @keyframes detailIn {
+            from { opacity: 0; transform: translateY(50px) scale(0.92); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .detail-hero {
+            padding: 45px 40px 35px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        .detail-hero.energy { background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); }
+        .detail-hero.economy { background: linear-gradient(135deg, #2a9d8f, #57cc99); }
+        .detail-hero.nature { background: linear-gradient(135deg, #1a5f7a, #76c893); }
+
+        .detail-hero::after {
+            content: '';
+            position: absolute;
+            top: -40%; right: -10%;
+            width: 250px; height: 250px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.08);
+        }
+        .detail-hero::before {
+            content: '';
+            position: absolute;
+            bottom: -30%; left: -5%;
+            width: 180px; height: 180px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .detail-hero-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+            opacity: 0.9;
+        }
+        .detail-hero h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+        }
+        .detail-hero p {
+            font-size: 1.05rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+            max-width: 550px;
+        }
+
+        .detail-close {
+            position: absolute;
+            top: 18px; right: 20px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 42px; height: 42px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+        }
+        .detail-close:hover { background: rgba(255,255,255,0.35); transform: rotate(90deg); }
+
+        .detail-body { padding: 35px 40px 45px; }
+
+        .detail-section {
+            margin-bottom: 32px;
+        }
+        .detail-section:last-child { margin-bottom: 0; }
+
+        .detail-section-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 12px;
+        }
+        .detail-section-title i {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .detail-text {
+            color: var(--text-light);
+            font-size: 0.98rem;
+            line-height: 1.8;
+            padding-left: 48px;
+        }
+        .detail-text strong { color: var(--text-dark); font-weight: 700; }
+
+        .detail-list {
+            list-style: none;
+            padding-left: 48px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .detail-list li {
+            color: var(--text-light);
+            font-size: 0.95rem;
+            padding: 12px 16px;
+            background: rgba(0,0,0,0.02);
+            border-radius: 12px;
+            border-left: 3px solid var(--secondary-color);
+            transition: background 0.2s, border-color 0.2s;
+            line-height: 1.6;
+        }
+        body.dark-theme .detail-list li { background: rgba(255,255,255,0.02); }
+        .detail-list li:hover { background: rgba(42, 157, 143, 0.06); border-left-color: var(--accent-color); }
+        .detail-list li strong { color: var(--accent-color); }
+
+        .detail-fact-box {
+            background: linear-gradient(135deg, rgba(42, 157, 143, 0.08), rgba(26, 95, 122, 0.06));
+            border: 1px solid rgba(42, 157, 143, 0.15);
+            border-radius: 16px;
+            padding: 22px 26px;
+            margin-top: 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+        body.dark-theme .detail-fact-box { background: linear-gradient(135deg, rgba(42, 157, 143, 0.12), rgba(26, 95, 122, 0.08)); border-color: rgba(42, 157, 143, 0.2); }
+        .detail-fact-box i {
+            font-size: 1.4rem;
+            color: var(--secondary-color);
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        .detail-fact-box p {
+            color: var(--text-dark);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+        .detail-fact-box p strong { color: var(--accent-color); }
+
+        .detail-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0,0,0,0.08), transparent);
+            margin: 28px 0;
+        }
+        body.dark-theme .detail-divider { background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent); }
+
+        /* --- Симулятор --- */
+        .simulator-section {
+            background: linear-gradient(135deg, #2d3436, #1a5f7a);
+            border-radius: 20px;
+            padding: 50px 30px;
+            margin-bottom: 80px;
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .simulator-section::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?ixlib=rb-4.0.3&auto=format&fit=crop&w=1500&q=80');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.2;
+            z-index: 0;
+        }
+
+        .simulator-content { 
+            position: relative; 
+            z-index: 1; 
+        }
+
+        .simulator-title { font-size: 2rem; margin-bottom: 10px; color: var(--white); }
+        .simulator-title::after { display: none; }
+
+        .year-display {
+            font-size: 4rem;
+            font-weight: 800;
+            color: var(--accent-color);
+            margin: 20px 0;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            transition: color 0.3s;
+        }
+
+        .scenario-slider {
+            width: 100%; max-width: 500px;
+            margin: 30px auto;
+            -webkit-appearance: none;
+            height: 10px;
+            border-radius: 5px;
+            background: #dfe6e9;
+            outline: none;
+        }
+        .scenario-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+        }
+        .scenario-slider::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+        .stats-simulation {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .sim-stat {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+            width: 180px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s;
+        }
+        .sim-stat-value { font-size: 2rem; font-weight: 700; margin-bottom: 5px; }
+        .sim-stat-label { font-size: 0.9rem; opacity: 0.8; }
+
+        .planet-container {
+            position: absolute;
+            right: 5%;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 0;
+            opacity: 0.8;
+            pointer-events: none;
+            transition: opacity 0.5s;
+        }
+        
+        @media (max-width: 1024px) {
+            .planet-container {
+                position: relative;
+                right: auto;
+                top: auto;
+                transform: none;
+                margin: 0 auto 30px auto;
+                opacity: 1;
+                pointer-events: auto;
+            }
+            .simulator-section {
+                text-align: center;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        .planet-glow {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: transparent;
+            box-shadow: 0 0 60px 20px rgba(255, 255, 255, 0.1);
+            transition: box-shadow 1s ease;
+            z-index: 0;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .planet {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            position: relative;
+            box-shadow: inset -20px -20px 60px rgba(0,0,0,0.8), 
+                        inset 10px 10px 40px rgba(255,255,255,0.2);
+            overflow: hidden;
+            transition: transform 0.5s ease;
+            z-index: 1;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            margin: 0;
+        }
+
+        .planet-ocean {
+            position: absolute;
+            inset: 0;
+            background: #1a5f7a; 
+            transition: background 1s ease;
+            z-index: 1;
+        }
+
+        .planet-land {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            transition: opacity 1s ease, filter 1s ease;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath fill='%2327ae60' d='M20,10 Q30,5 35,15 T50,20 T70,10 L80,30 Q90,50 70,60 T40,70 T10,50 Z'/%3E%3Cpath fill='%2327ae60' d='M0,60 Q10,70 5,80 L0,90 Z'/%3E%3Cpath fill='%2327ae60' d='M90,20 Q95,30 85,35 L95,40 Z'/%3E%3C/svg%3E");
+            background-size: cover;
+            mix-blend-mode: normal;
+            opacity: 0.7;
+        }
+
+        .planet-ice-cap {
+            position: absolute;
+            left: 0; right: 0;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.9);
+            z-index: 3;
+            transition: height 1s ease, opacity 1s ease;
+        }
+        .planet-ice-cap.top {
+            top: 0;
+            border-radius: 50% 50% 0 0;
+            clip-path: polygon(0 100%, 100% 100%, 100% 0, 0 0); 
+        }
+        .planet-ice-cap.bottom {
+            bottom: 0;
+            border-radius: 0 0 50% 50%;
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+        }
+
+        .planet-atmosphere {
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            background: transparent;
+            z-index: 4;
+            transition: box-shadow 1s ease;
+            pointer-events: none;
+        }
+
+        .planet-clouds {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            z-index: 3;
+            opacity: 0.4;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Ccircle cx='30' cy='50' r='20' fill='white'/%3E%3Ccircle cx='60' cy='40' r='30' fill='white'/%3E%3Ccircle cx='150' cy='80' r='40' fill='white'/%3E%3Ccircle cx='100' cy='150' r='30' fill='white'/%3E%3C/svg%3E");
+            background-size: 150% 150%;
+            animation: spinClouds 60s linear infinite;
+            mix-blend-mode: overlay;
+        }
+
+        @keyframes spinClouds {
+            from { background-position: 0 0; }
+            to { background-position: 100% 100%; }
+        }
+
+        .stats-section {
+            background: var(--white);
+            padding: 80px 0;
+            margin-bottom: 80px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-soft);
+            transition: background-color 0.3s;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            text-align: center;
+        }
+        .stat-item { padding: 20px; }
+        .stat-number { font-size: 3.5rem; font-weight: 800; color: var(--primary-color); margin-bottom: 10px; }
+        .stat-label { font-size: 1.1rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+
+        .sector-section { margin-bottom: 80px; }
+        .sector-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        .sector-card {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: var(--shadow-soft);
+            border-top: 5px solid var(--secondary-color);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.3s;
+            transform-style: preserve-3d;
+        }
+        .sector-card:hover { box-shadow: var(--shadow-hover); }
+        .sector-icon { font-size: 2rem; color: var(--primary-color); margin-bottom: 15px; }
+        .sector-list { margin-top: 15px; }
+        .sector-list dt { font-weight: 700; color: var(--accent-color); margin-top: 10px; }
+        .sector-list dd { color: var(--text-light); margin-bottom: 10px; }
+
+        .transport-section {
+            background: linear-gradient(135deg, #e0f7fa, #e8f5e9);
+            padding: 100px 0;
+            margin-bottom: 80px;
+            border-radius: 20px;
+            transition: background 0.3s;
+        }
+
+        body.dark-theme .transport-section {
+            background: linear-gradient(135deg, #1e272e, #1e3c40);
+        }
+
+        .transport-text { flex: 0 0 100%; text-align: center; margin-bottom: 20px; }
+        .transport-text p { max-width: 800px; margin: 0 auto; }
+        .transport-visual { display: flex; justify-content: center; width: 100%; }
+        .transport-diagram { display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 600px; margin: 0 auto; }
+
+        .transport-step {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+            transition: all 0.5s ease;
+            border-left: 8px solid transparent;
+            opacity: 0;
+            transform: translateX(-50px);
+        }
+        .transport-step:nth-child(1) { border-left-color: #00b894; }
+        .transport-step:nth-child(2) { border-left-color: #00cec9; }
+        .transport-step:nth-child(3) { border-left-color: #0984e3; }
+        .transport-step:nth-child(4) { border-left-color: #e17055; }
+
+        .transport-step:hover { transform: translateX(10px) scale(1.02); box-shadow: 0 12px 25px rgba(0,0,0,0.1); }
+        .transport-step.visible { opacity: 1; transform: translateX(0); }
+
+        body.dark-theme .transport-step {
+            background: #2d3436;
+        }
+
+        .step-icon {
+            width: 60px; height: 60px;
+            background: var(--secondary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(42, 157, 143, 0.3);
+            transition: transform 0.3s;
+        }
+        .transport-step:hover .step-icon { transform: rotate(10deg); }
+        .step-content h4 { margin-bottom: 5px; color: var(--primary-color); font-size: 1.2rem; }
+        .step-content p { color: var(--text-light); font-size: 0.95rem; }
+
+        .transport-note {
+            margin-top: 40px;
+            background: rgba(255,255,255,0.6);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px dashed var(--secondary-color);
+        }
+        body.dark-theme .transport-note {
+            background: rgba(0,0,0,0.3);
+        }
+
+        .personal-actions { margin-bottom: 80px; }
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .action-card {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+        .action-card i { font-size: 2.5rem; color: var(--accent-color); margin-bottom: 15px; }
+        .action-card:hover { border-color: var(--secondary-color); transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        .action-card p { font-size: 0.95rem; color: var(--text-light); }
+
+        .conclusion {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 80px 40px;
+            border-radius: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 60px;
+        }
+        .conclusion::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 10%, transparent 10.5%);
+            background-size: 20px 20px;
+            animation: moveBackground 20s linear infinite;
+            pointer-events: none;
+        }
+        @keyframes moveBackground {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .conclusion h2 { font-size: 2.8rem; margin-bottom: 25px; position: relative; z-index: 1; }
+        .conclusion p { font-size: 1.2rem; max-width: 800px; margin: 0 auto 20px; position: relative; z-index: 1; opacity: 0.9; }
+        .highlight-box {
+            background: rgba(255,255,255,0.1);
+            border-left: 5px solid var(--accent-color);
+            padding: 20px;
+            margin: 30px auto;
+            max-width: 600px;
+            text-align: left;
+            backdrop-filter: blur(5px);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* --- Тест --- */
+        .quiz-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 10001;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .quiz-overlay.active { display: flex; }
+
+        .quiz-modal {
+            background: var(--white);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 750px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+            position: relative;
+            animation: modalIn 0.4s ease;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(40px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .quiz-modal-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 30px 35px;
+            border-radius: 20px 20px 0 0;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+        .quiz-modal-header h2 { font-size: 1.6rem; margin-bottom: 5px; }
+        .quiz-modal-header p { opacity: 0.85; font-size: 0.95rem; }
+
+        .quiz-close {
+            position: absolute;
+            top: 20px; right: 25px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .quiz-close:hover { background: rgba(255,255,255,0.4); transform: rotate(90deg); }
+
+        .quiz-body { padding: 30px 35px; }
+
+        .quiz-progress {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        .quiz-progress-bar {
+            flex: 1;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        body.dark-theme .quiz-progress-bar { background: #2d3436; }
+
+        .quiz-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: 4px;
+            transition: width 0.4s ease;
+            width: 0%;
+        }
+        .quiz-progress-text { font-size: 0.85rem; color: var(--text-light); font-weight: 600; white-space: nowrap; }
+
+        .quiz-question {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: rgba(0,0,0,0.02);
+            border-radius: 15px;
+            border-left: 5px solid var(--secondary-color);
+            transition: border-color 0.3s, background-color 0.3s;
+        }
+        body.dark-theme .quiz-question { background: rgba(255,255,255,0.02); }
+        
+        .quiz-question.answered-correct { border-left-color: var(--success-color); background: rgba(0, 184, 148, 0.05); }
+        .quiz-question.answered-wrong { border-left-color: var(--danger-color); background: rgba(214, 48, 49, 0.05); }
+
+        .quiz-question h4 {
+            font-size: 1.05rem;
+            color: var(--text-dark);
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        .quiz-question h4 span { color: var(--accent-color); font-weight: 800; }
+
+        .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+
+        .quiz-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border: 2px solid rgba(0,0,0,0.1);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+            color: var(--text-dark);
+            user-select: none;
+        }
+        body.dark-theme .quiz-option { border-color: rgba(255,255,255,0.1); }
+
+        .quiz-option:hover { border-color: var(--secondary-color); background: rgba(42, 157, 143, 0.05); }
+
+        .quiz-option .option-marker {
+            width: 28px; height: 28px;
+            border: 2px solid rgba(0,0,0,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            flex-shrink: 0;
+            transition: all 0.2s;
+            color: var(--text-light);
+        }
+        body.dark-theme .quiz-option .option-marker { border-color: rgba(255,255,255,0.2); }
+
+        .quiz-option.selected { border-color: var(--primary-color); background: rgba(26, 95, 122, 0.08); }
+        .quiz-option.selected .option-marker { background: var(--primary-color); color: white; border-color: var(--primary-color); }
+
+        .quiz-option.correct { border-color: var(--success-color); background: rgba(0, 184, 148, 0.1); }
+        .quiz-option.correct .option-marker { background: var(--success-color); color: white; border-color: var(--success-color); }
+
+        .quiz-option.wrong { border-color: var(--danger-color); background: rgba(214, 48, 49, 0.08); }
+        .quiz-option.wrong .option-marker { background: var(--danger-color); color: white; border-color: var(--danger-color); }
+
+        .quiz-option.disabled { pointer-events: none; opacity: 0.7; }
+        .quiz-option.correct.disabled, .quiz-option.wrong.disabled { opacity: 1; }
+
+        .quiz-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .quiz-btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .quiz-btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            box-shadow: 0 8px 20px rgba(26, 95, 122, 0.3);
+        }
+        .quiz-btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 25px rgba(26, 95, 122, 0.4); }
+
+        .quiz-btn-secondary {
+            background: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+        .quiz-btn-secondary:hover { background: var(--primary-color); color: white; }
+
+        .quiz-results {
+            text-align: center;
+            padding: 40px 20px;
+            display: none;
+        }
+        .quiz-results.active { display: block; animation: fadeIn 0.5s ease; }
+
+        .results-circle {
+            width: 160px; height: 160px;
+            border-radius: 50%;
+            margin: 0 auto 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: 800;
+            position: relative;
+        }
+        .results-circle::before {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            padding: 5px;
+            background: conic-gradient(var(--secondary-color) var(--score-pct, 0%), #e9ecef var(--score-pct, 0%));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+        }
+        body.dark-theme .results-circle::before { background: conic-gradient(var(--secondary-color) var(--score-pct, 0%), #2d3436 var(--score-pct, 0%)); }
+        
+        .results-circle .score-num { color: var(--primary-color); line-height: 1; }
+        .results-circle .score-label { font-size: 0.85rem; font-weight: 600; color: var(--text-light); }
+
+        .results-message { font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; color: var(--text-dark); }
+        .results-detail { font-size: 1rem; color: var(--text-light); max-width: 500px; margin: 0 auto 30px; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        footer {
+            background-color: var(--white);
+            color: var(--text-dark);
+            padding: 60px 0 30px;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            transition: background-color 0.3s;
+        }
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        .footer-section h3 { color: var(--primary-color); margin-bottom: 20px; font-size: 1.2rem; }
+        .copyright { text-align: center; padding-top: 20px; border-top: 1px solid rgba(0,0,0,0.05); font-size: 0.9rem; color: var(--text-light); }
+
+        #scroll-top {
+            position: fixed;
+            bottom: 30px; right: 30px;
+            width: 50px; height: 50px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            opacity: 0; visibility: hidden;
+            transition: all 0.3s;
+            z-index: 99;
+        }
+        #scroll-top.visible { opacity: 1; visibility: visible; }
+        #scroll-top:hover { transform: scale(1.1); background: var(--secondary-color); }
+
+        @media (max-width: 768px) {
+            .burger-menu { display: block; }
+            
+            .header-right {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: var(--glass-bg);
+                flex-direction: column;
+                padding: 20px;
+                box-shadow: var(--shadow-soft);
+                gap: 20px;
+                display: none;
+            }
+            
+            .header-right.active { display: flex; }
+
+            nav ul {
+                flex-direction: column;
+                width: 100%;
+                text-align: center;
+                gap: 15px;
+            }
+
+            #theme-toggle {
+                width: 100%;
+                border-radius: 12px;
+                padding: 10px;
+                gap: 10px;
+                order: 2;
+            }
+
+            .header-content { flex-wrap: wrap; position: relative; }
+            .hero h2 { font-size: 2.2rem; }
+            .section-title { font-size: 1.8rem; }
+            .transport-section { padding: 60px 0; }
+            .transport-step { padding: 20px; gap: 15px; }
+            .step-icon { width: 50px; height: 50px; font-size: 1.2rem; }
+            
+            .planet-container {
+                position: relative;
+                right: auto;
+                top: auto;
+                transform: none;
+                margin: 0 auto 30px auto;
+                opacity: 1;
+            }
+            .planet { width: 200px; height: 200px; }
+            .planet-glow { width: 240px; height: 240px; }
+            
+            .year-display { font-size: 3rem; }
+            .simulator-section { padding: 30px 15px; }
+            .stats-simulation { gap: 15px; }
+            .sim-stat { width: 140px; padding: 15px; }
+
+            .quiz-modal { border-radius: 15px; }
+            .quiz-body { padding: 20px; }
+            .quiz-modal-header { padding: 20px; }
+            .conclusion h2 { font-size: 2rem; }
+            .conclusion { padding: 50px 20px; }
+
+            /* Detail modal responsive */
+            .detail-hero { padding: 30px 25px 25px; }
+            .detail-hero h2 { font-size: 1.5rem; }
+            .detail-body { padding: 25px; }
+            .detail-text { padding-left: 0; }
+            .detail-list { padding-left: 0; }
+            .detail-section-title { font-size: 1rem; }
+            .detail-section-title i { width: 30px; height: 30px; font-size: 0.8rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            .hero { background-attachment: scroll; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="progress-bar"></div>
+
+    <div class="bg-shapes" aria-hidden="true">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+        <div class="bubble bubble-1"></div>
+        <div class="bubble bubble-2"></div>
+        <div class="bubble bubble-3"></div>
+        <div class="bubble bubble-4"></div>
+        <div class="bubble bubble-5"></div>
+        <div class="leaf leaf-1"><i class="fas fa-leaf"></i></div>
+        <div class="leaf leaf-2"><i class="fas fa-seedling"></i></div>
+        <div class="leaf leaf-3"><i class="fas fa-leaf"></i></div>
+        <div class="leaf leaf-4"><i class="fas fa-leaf"></i></div>
+        <div class="leaf leaf-5"><i class="fas fa-seedling"></i></div>
+        <div class="leaf leaf-6"><i class="fas fa-leaf"></i></div>
+        <div class="leaf leaf-7"><i class="fas fa-leaf"></i></div>
+        <div class="leaf leaf-8"><i class="fas fa-seedling"></i></div>
+        <div class="glow-point glow-1"></div>
+        <div class="glow-point glow-2"></div>
+        <div class="glow-point glow-3"></div>
+    </div>
+
+    <header id="header">
+        <div class="container header-content">
+            <div class="logo">
+                <div class="logo-icon"><i class="fas fa-leaf"></i></div>
+                <div>
+                    <h1>Чистая планета</h1>
+                    <p style="font-size: 0.8rem; opacity: 0.8; margin-top: 2px;">Стратегия 2050</p>
+                </div>
+            </div>
+            
+            <div class="header-right" id="headerRight">
+                <nav>
+                    <ul id="navMenu">
+                        <li><a href="#strategies">Стратегии</a></li>
+                        <li><a href="#simulator">Симулятор</a></li>
+                        <li><a href="#transport">Транспорт</a></li>
+                        <li><a href="#action">Действуй</a></li>
+                    </ul>
+                </nav>
+                <button id="theme-toggle" aria-label="Сменить тему">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+
+            <button class="burger-menu" id="burgerMenu" aria-label="Открыть меню">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h2><span id="typed-text"></span></h2>
+            <p>Климат и экология — это единая система. Сжигание топлива убивает воздух и греет планету. Решаем одну проблему — устраняем другую.</p>
+            <div class="hero-buttons">
+                <a href="#simulator" class="cta-button">Изменить будущее</a>
+                <button class="cta-button" id="openQuizBtn" style="background: rgba(255,255,255,0.2); border: 2px solid white;">
+                    <i class="fas fa-clipboard-check"></i>&nbsp; Проверь знания
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <div class="container" style="margin-top: 60px;">
+        <section id="strategies">
+            <h2 class="section-title">Три столпа спасения</h2>
+            <p class="section-subtitle">Комплексный подход, объединяющий технологии, экономику и природные решения.</p>
+            <div class="strategies">
+                <article class="strategy-card tilt-card">
+                    <div class="card-header">
+                        <i class="fas fa-solar-panel"></i>
+                        <h3>Энергетика</h3>
+                    </div>
+                    <div class="card-content">
+                        <p><strong>Декарбонизация.</strong> Переход на ВИЭ устраняет причину парникового эффекта.</p>
+                        <ul>
+                            <li>Зеленый водород для промышленности.</li>
+                            <li>Солнечные и ветряные фермы.</li>
+                            <li>Умные сети (Smart Grid).</li>
+                            <li>Электрификация отопления.</li>
+                        </ul>
+                        <button class="card-detail-btn" data-detail="energy">
+                            Подробнее <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </article>
+
+                <article class="strategy-card tilt-card">
+                    <div class="card-header" style="background: linear-gradient(135deg, #2a9d8f, #57cc99);">
+                        <i class="fas fa-recycle"></i>
+                        <h3>Экономика</h3>
+                    </div>
+                    <div class="card-content">
+                        <p><strong>Циркулярность.</strong> Мусор — это ресурс на неправильном пути.</p>
+                        <ul>
+                            <li>Производитель отвечает за утилизацию.</li>
+                            <li>Запланированное устаревание — запрет.</li>
+                            <li>Биопластики из водорослей.</li>
+                            <li>Шеринговая экономика.</li>
+                        </ul>
+                        <button class="card-detail-btn" data-detail="economy">
+                            Подробнее <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </article>
+
+                <article class="strategy-card tilt-card">
+                    <div class="card-header" style="background: linear-gradient(135deg, #1a5f7a, #76c893);">
+                        <i class="fas fa-tree"></i>
+                        <h3>Природа</h3>
+                    </div>
+                    <div class="card-content">
+                        <p><strong>Регенерация.</strong> Восстановление естественных поглотителей.</p>
+                        <ul>
+                            <li>Мангровые леса и болота.</li>
+                            <li>Возобновляемое лесное хозяйство.</li>
+                            <li>Вертикальные сады в городах.</li>
+                            <li>Защита биоразнообразия.</li>
+                        </ul>
+                        <button class="card-detail-btn" data-detail="nature">
+                            Подробнее <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </div>
+
+    <!-- ======================== -->
+    <!-- МОДАЛЬНОЕ: ЭНЕРГЕТИКА   -->
+    <!-- ======================== -->
+    <div class="detail-overlay" id="detailEnergy" role="dialog" aria-modal="true" aria-label="Подробнее: Энергетика">
+        <div class="detail-modal">
+            <div class="detail-hero energy">
+                <button class="detail-close" aria-label="Закрыть"><i class="fas fa-times"></i></button>
+                <div class="detail-hero-icon"><i class="fas fa-solar-panel"></i></div>
+                <h2>Декарбонизация энергетики</h2>
+                <p>Переход на возобновляемые источники энергии — ключевое условие остановки парникового эффекта.</p>
+            </div>
+            <div class="detail-body">
+                <div class="detail-section">
+                    <div class="detail-section-title">
+                        <i class="fas fa-bolt"></i>
+                        <span>Зелёный водород</span>
+                    </div>
+                    <p class="detail-text">
+                        Водород, получаемый методом электролиза воды с использованием энергии от солнечных станций и ветряков, — <strong>чистое топливо будущего</strong>. Он способен заменить природный газ в высокотемпературных промышленных процессах (производство стали, цемента, стекла), где прямая электрификация невозможна. В отличие от «серого» водорода из ископаемого топлива, зелёный не выделяет CO₂ на этапе производства.
+                    </p>
+                </div>
+
+                <div class="detail-divider"></div>
+
+                <div class="detail-section">
+                    <div class="detail-section-title">
+                        <i class="fas fa-sun"></i>
+                        <span>Солнечные и ветряные фермы</span>
+                    </div>
+                    <p class="detail-text">
+                        Стоимость солнечной энергии снизилась на <strong>89% за последние 10 лет</strong>, ветровой — на 70%. Современные солнечные панели работают эффективно даже в облачную погоду, а.offshore-ветряки у побережий обеспечивают стабильную выработку. Ключевая задача — создание систем аккумулирования (литий-ионные, натриевые, градиентные резервуары) для сглаживания неравномерности выработки.
+                    </p>
+                </div>
+
+                <div class="detail-divider"></div>
+
+                <div class="detail-section">
+                    <div class="detail-section-title">
+                        <i class="fas fa-network-wired"></i>
+                        <span>Умные сети (Smart Grid)</span>
+                    </div>
+                    <ul class="detail-list">
+                        <li><strong>Баланс спроса и предложения</strong> в реальном времени с помощью ИИ и датчиков IoT.</li>
+                        <li><strong>Двунаправленная передача:</strong> дом с панелями на крыше может отдавать излишки в сеть.</li>
+                        <li><strong>Автоматическое перераспределение</strong> при пиковых нагрузках — без строительства новых электростанций.</li>
+                        <li><strong>Интеграция с электротранспортом:</strong> машины заряжаются ночью, когда избыток энергии, а днём отдают обратно (V2G).</li>
+                    </ul>
+                </div>
+
+                <div class="detail-divider"></div>
+
+                <div class="detail-section">
+                    <div class="detail-section-title">
+                        <i class="fas fa-temperature-low"></i>
+                        <span>Электрификация отопления</span>
+                    </div>
+                    <p class="detail-text">
+                        Замена газовых котлов на <strong>тепловые насосы</strong> — один из самых быстрых путей сокращения выбросов в жилом секторе. Тепловой насос расходует 1 кВт·ч электричества, чтобы доставить 3–5 кВт·ч тепла (коэффициент COP 3–5). Дополнительно — утепление фасадов, установка рекуператоров вентиляции и «умных» термостатов, снижающих потребление на 30–40%.
+                    </p>
+                </div>
+
+                <div class="detail-fact-box">
+                    <i class="fas fa-lightbulb"></i>
+                    <p><strong>Ключевой факт:</strong> По данным сайта, 75% всех мировых выбросов парниковых газов связано с энергетикой. Переход на ВИЭ бьёт прямо в корень проблемы.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================== -->
+    <!-- МОДАЛЬНОЕ: ЭКОНОМИКА    -->
+    <!-- ======================== -->
+    <div class="detail-overlay" id="detailEconomy" role="dialog" aria-modal="true" aria-label="Подробнее: Экономика">
+        <div class="detail-modal">
+            <div class="detail-hero economy">
+                <button class="detail-close" aria-label="Закрыть"><i class="fas fa-times"></i></button>
+                <div class="detail-hero-icon"><i class="fas fa-recycle"></i></div>
+                <h2>Циркулярная экономика</h2>
+                <p>От линейной модели «добыл — использовал — выбросил» к замкнутому циклу ресурсов.</p>
+            </div>
+            <div class="detail-body">
+                <div class="detail-section">
+                    <div class="detail-section-title">
+                        <i class="fas fa-industry"></i>
+                        <span>Расширенная ответственность производителя</span>
+                    </div>
+                    <p class="detail-text">
+                        Принцип <strong>EPR (Extended Producer Responsibility)</strong> обязывает компанию-производителя нести ответственность за продукт на всех этапах его жизненного цикла — от создания до утилизации. Это означает: производитель платит за сбор, сортировку и переработку своих товаров. На практике это стимулирует проектировать изделия так, чтобы их было легко разбирать на компоненты и перерабатывать.
+                    </p>
+                </div>
+
+                <div class="detail-divider"></div>
+
+                <div class="detail-section">
+                    <div class="detail-section-title">
+                        <i class="fas fa-ban"></i>
+                        <span>Запрет запланированного устаревания</span>
+                    </div>
+                    <p class="detail-text">
+                        Запланированное устаревание — намеренное снижение срока службы товара ради повторной продажи. <strong>Во Франции (с 2015 года)</strong> за это предусмотрен штраф до 300 000 евро и тюремное заключение. Аналогичные законы приняты в ЕС и рассматриваются в других странах. Продукция должна проектироваться на максимально долгий срок службы с возможностью ремонта и обновления комплектующих.
+                    </p>
+                </div>
+
+                <div class="detail-divider"></div>
+
+                <div class="detail-section">
+                    <div class="detail-section-title">
+                        <i class="fas fa-flask"></i>
+                        <span>Биопластики из водорослей</span>
+                    </div>
+                    <ul class="detail-list">
+                        <li><strong>Водоросли растут в 10 раз быстрее</strong> наземных культур и не требуют пахотных земель или пресной воды.</li>
+                        <li><strong>Поглощают CO₂</strong> в процессе роста, делая производство углеродно-отрицательным.</li>
+                        <li><strong>Разлагаются за 3–6 месяцев</strong> в компостных условиях, в отличие от обычного пластика (200–500 лет).</li>
+                        <li>Из водорослей уже производят <strong>упаковку, одноразовую посуду, контейнеры для еды</strong> и даже биотопливо.</li>
+                    </ul>
+                </div>
+
+                <div class="detail-divider"></div>
+
+                <div class="detail-section">
+                    <div class="detail-section-title">
+                        <i class="fas fa-share-alt"></i>
+                        <span>Шеринговая экономика</span>
+                    </div>
+                    <p class="detail-text">
+                        Вместо владения вещами — <strong>доступ к ним по необходимости</strong>. Каршеринг, шеринг инструментов, одежда в аренду, коворкинги. Средний электрический дрель используется владельцем <strong>всего 15–20 минут за всю жизнь</strong>. Шеринг сокращает производство новых товаров на 20–40%, одновременно снижая расходы домохозяйств.
+                    </p>
+                </div>
+
+                <div class="detail-fact-box">
+                    <i class="fas fa-trash-alt"></i>
+                    <p><strong>Ключевой факт:</strong> На сайте указано, что ежегодно в окружающую среду попадает 8 миллионов тонн пластика. Циркулярная экономика может сократить этот объём на 80% к 2040 году.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================== -->
+    <!-- МОДАЛЬНОЕ: ПРИРОДА      -->
+    <!-- ======================== -->
+    <div class="detail-overlay" id="detailNature" role="dialog" aria-modal="true" aria-label="Подробнее: Природа">
+        <div class="detail-modal">
+            <div class="detail-hero nature">
+                <button class="detail-close" aria-label="Закрыть"><i class="fas fa-times"></i></button>
+                <div class="detail-hero-icon"><i class="fas fa-tree"></i></div>
+                <h2>Регенерация природы</h2>
+                <p>Восстановление естественных экосистем как самый надёжный механизм поглощения углерода.</p>
+            </div>
+            <div class="detail-body">
+                <div class="detail-section">
+                    <div class="detail-section-title">
+                        <i class="fas fa-water"></i>
+                        <span>Мангровые леса и болота</span>
+                    </div>
+                    <p class="detail-text">
+                        Мангровые леса поглощают CO₂ <strong>в 3–5 раз быстрее</strong>, чем наземные леса на ту же площадь. Их корневая система удерживает углерод в илистых грунтах на протяжении столетий. Болота запасают около <strong>30% всего почвенного углерода</strong> планеты, занимая лишь 3% территории. Осушение болот для сельского хозяйства высвобождает этот углерод обратно в атмосферу — это делает их восстановление приоритетом №1.
+                    </p>
+                </div>
+
+                <div class="detail-divider"></div>
+
+                <div class="detail-section">
+                    <div class="detail-section-title">
+                        <i class="fas fa-tree"></i>
+                        <span>Возобновляемое лесное хозяйство</span>
+                    </div>
+                    <ul class="detail-list">
+                        <li><strong>Выборочная рубка</strong> вместо сплошной: вырубается только часть деревьев, лес остаётся живым и продолжает поглощать углерод.</li>
+                        <li><strong>Смешанные посадки</strong> (хвойные + лиственные) повышают устойчивость к пожарам, вредителям и климатическим изменениям.</li>
+                        <li><strong>Лесовосстановление</strong> деградированных территорий: к 2030 году планета потеряла площадь лесов размером с Европу — этот процесс необходимо обратить.</li>
+                        <li><strong>Агролесоводство:</strong> совместное выращивание деревьев и сельскохозяйственных культур на одной территории.</li>
+                    </ul>
+                </div>
+
+                <div class="detail-divider"></div>
+
+                <div class="detail-section">
+                    <div class="detail-section-title">
+                        <i class="fas fa-building"></i>
+                        <span>Вертикальные сады в городах</span>
+                    </div>
+                    <p class="detail-text">
+                        Зелёные фасады и крыши снижают температуру воздуха вокруг здания на <strong>3–5 °C</strong> в летний период, уменьшая потребность в кондиционировании. Один квадратный метр зелёной крыши поглощает до <strong>2,5 кг CO₂ в год</strong>, задерживает дождевую воду (снижая нагрузку на канализацию) и служит местом обитания для птиц и насекомых. В Сингапуре вертикальные сады уже обязательны для новых зданий.
+                    </p>
+                </div>
+
+                <div class="detail-divider"></div>
+
+                <div class="detail-section">
+                    <div class="detail-section-title">
+                        <i class="fas fa-paw"></i>
+                        <span>Защита биоразнообразия</span>
+                    </div>
+                    <p class="detail-text">
+                        Биоразнообразие — не просто «красота природы», а <strong>фундамент устойчивости экосистем</strong>. Опыление сельскохозяйственных культур обеспечивает 35% мирового урожая. Разложение органики, очистка воды, регулирование популяций — всё это делают живые организмы. Каждый исчезнувший вид ослабляет экосистему, делая её уязвимой к заболеваниям и климатическим стрессам. Цель — защитить минимум 30% территории Земли к 2030 году (инициатива «30×30»).
+                    </p>
+                </div>
+
+                <div class="detail-fact-box">
+                    <i class="fas fa-leaf"></i>
+                    <p><strong>Ключевой факт:</strong> Отказ от ископаемого топлива решает 80% климатических проблем, но оставшиеся 20% требуют именно природных решений — лесов, болот и океанов как природных поглотителей углерода.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Симулятор -->
+    <div class="container">
+        <section id="simulator" class="simulator-section">
+            <div class="planet-container">
+                <div class="planet-glow" id="planetGlow"></div>
+                <div class="planet" id="earthPlanet">
+                    <div class="planet-ocean" id="planetOcean"></div>
+                    <div class="planet-land" id="planetLand"></div>
+                    <div class="planet-ice-cap top" id="iceTop"></div>
+                    <div class="planet-ice-cap bottom" id="iceBottom"></div>
+                    <div class="planet-clouds"></div>
+                    <div class="planet-atmosphere" id="planetAtmosphere"></div>
+                </div>
+            </div>
+
+            <div class="simulator-content">
+                <h2 class="section-title simulator-title">Симулятор Будущего</h2>
+                <p>Узнай, как наши действия сегодня влияют на планету завтра. Двигай ползунок!</p>
+                <div class="year-display">2050 Год</div>
+                <input type="range" min="0" max="100" value="20" class="scenario-slider" id="futureSlider" aria-label="Уровень экологических усилий">
+                <div class="stats-simulation">
+                    <div class="sim-stat">
+                        <div class="sim-stat-value" id="sim-temp">+2.5°C</div>
+                        <div class="sim-stat-label">Рост температуры</div>
+                    </div>
+                    <div class="sim-stat">
+                        <div class="sim-stat-value" id="sim-sea">+25 см</div>
+                        <div class="sim-stat-label">Уровень океана</div>
+                    </div>
+                    <div class="sim-stat">
+                        <div class="sim-stat-value" id="sim-forest">35%</div>
+                        <div class="sim-stat-label">Лесной покров</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <section id="facts" class="container stats-section">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-number" data-target="75">0</div>
+                <div class="stat-label">% выбросов от энергетики</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" data-target="8">0</div>
+                <div class="stat-label">Млн тонн пластика в год</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" data-target="2050">0</div>
+                <div class="stat-label">Год нейтральности</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" data-target="1">0</div>
+                <div class="stat-label">Земля на всех</div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <section id="sectors" class="sector-section">
+            <h2 class="section-title">Решения по отраслям</h2>
+            <div class="sector-grid">
+                <div class="sector-card tilt-card">
+                    <div class="sector-icon"><i class="fas fa-city"></i></div>
+                    <h3>Строительство</h3>
+                    <dl class="sector-list">
+                        <dt>Проблема:</dt>
+                        <dd>40% мировых выбросов CO₂ связано со зданиями.</dd>
+                        <dt>Решения:</dt>
+                        <dd>Деревянное строительство, "зеленые крыши", умный климат-контроль.</dd>
+                    </dl>
+                </div>
+                <div class="sector-card tilt-card">
+                    <div class="sector-icon"><i class="fas fa-tractor"></i></div>
+                    <h3>Агросектор</h3>
+                    <dl class="sector-list">
+                        <dt>Проблема:</dt>
+                        <dd>Животноводство производит метан, удобрения загрязняют воду.</dd>
+                        <dt>Решения:</dt>
+                        <dd>Вертикальные фермы, точное земледелие, альтернативный белок.</dd>
+                    </dl>
+                </div>
+                <div class="sector-card tilt-card">
+                    <div class="sector-icon"><i class="fas fa-industry"></i></div>
+                    <h3>Промышленность</h3>
+                    <dl class="sector-list">
+                        <dt>Проблема:</dt>
+                        <dd>Высокотемпературные процессы трудно электрифицировать.</dd>
+                        <dt>Решения:</dt>
+                        <dd>Водород вместо угля, улавливание углерода (CCS), 3D-печать.</dd>
+                    </dl>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="container">
+        <section id="transport" class="transport-section">
+            <h2 class="section-title">Транспортная иерархия</h2>
+            <div class="transport-visual">
+                <div class="transport-diagram">
+                    <div class="transport-step">
+                        <div class="step-icon"><i class="fas fa-walking"></i></div>
+                        <div class="step-content">
+                            <h4>1. Пешеходы — Основа города</h4>
+                            <p>Самый экологичный способ. Создание "15-минутных городов".</p>
+                        </div>
+                    </div>
+                    <div class="transport-step">
+                        <div class="step-icon" style="background: #00cec9;"><i class="fas fa-bicycle"></i></div>
+                        <div class="step-content">
+                            <h4>2. Велотранспорт — Скорость и Здоровье</h4>
+                            <p>Идеален для дистанций до 7 км. Развитая инфраструктура.</p>
+                        </div>
+                    </div>
+                    <div class="transport-step">
+                        <div class="step-icon" style="background: #0984e3;"><i class="fas fa-bus-alt"></i></div>
+                        <div class="step-content">
+                            <h4>3. Общественный транспорт</h4>
+                            <p>Электробусы и трамваи. Высокая провозная способность.</p>
+                        </div>
+                    </div>
+                    <div class="transport-step">
+                        <div class="step-icon" style="background: #e17055;"><i class="fas fa-car-side"></i></div>
+                        <div class="step-content">
+                            <h4>4. Личный транспорт (Электро)</h4>
+                            <p>Дополнение, а не основа. Переход на EV обязателен.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="container">
+        <section id="action" class="personal-actions">
+            <h2 class="section-title">Твой вклад имеет значение</h2>
+            <div class="action-grid">
+                <div class="action-card">
+                    <i class="fas fa-plug"></i>
+                    <h4>Энергосбережение</h4>
+                    <p>LED-лампы, выключение приборов, класс А+++.</p>
+                </div>
+                <div class="action-card">
+                    <i class="fas fa-shopping-bag"></i>
+                    <h4>Осознанное потребление</h4>
+                    <p>Меньше пластика, больше многоразового.</p>
+                </div>
+                <div class="action-card">
+                    <i class="fas fa-carrot"></i>
+                    <h4>Рацион питания</h4>
+                    <p>Сокращение пищевых отходов и мясоедения.</p>
+                </div>
+                <div class="action-card">
+                    <i class="fas fa-hands-helping"></i>
+                    <h4>Голос и активизм</h4>
+                    <p>Поддержка зеленых инициатив и партий.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="container">
+        <div class="conclusion">
+            <h2>Время действовать — сейчас</h2>
+            <p>Мы не можем ждать "новых технологий". У нас есть всё необходимое уже сегодня.</p>
+            <div class="highlight-box">
+                <p><strong>Системный подход:</strong> Отказ от ископаемого топлива решает 80% климатических проблем и 60% проблем загрязнения.</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Экология Земли</h3>
+                    <p>Комплексная стратегия "Климат + Экология" для устойчивого будущего.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Контакты</h3>
+                    <p style="margin-bottom: 10px;"><i class="fas fa-map-marker-alt" style="width: 20px;"></i> Первоуральск, Ленина 18Б</p>
+                    <p style="margin-bottom: 10px;"><i class="fas fa-phone" style="width: 20px;"></i> +7 (950) 545-65-04</p>
+                    <p style="margin-bottom: 10px;"><i class="fas fa-phone" style="width: 20px;"></i> +7 (982) 623-48-63</p>
+                    <p style="margin-bottom: 10px;"><i class="fas fa-envelope" style="width: 20px;"></i> vsopagah@gmail.com</p>
+                    <p style="margin-bottom: 10px;"><i class="fas fa-envelope" style="width: 20px;"></i> glebovkirll05@gmail.com</p>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>© 2026 Проект "Чистая планета".</p>
+            </div>
+        </div>
+    </footer>
+
+    <button id="scroll-top" aria-label="Прокрутить наверх"><i class="fas fa-chevron-up"></i></button>
+
+    <!-- ТЕСТ -->
+    <div class="quiz-overlay" id="quizOverlay" role="dialog" aria-modal="true" aria-labelledby="quizModalTitle">
+        <div class="quiz-modal" id="quizModal">
+            <div class="quiz-modal-header">
+                <h2 id="quizModalTitle"><i class="fas fa-leaf" aria-hidden="true"></i>&nbsp; Проверь свои знания</h2>
+                <p>10 вопросов по материалам сайта</p>
+                <button class="quiz-close" id="quizClose" aria-label="Закрыть тест"><i class="fas fa-times" aria-hidden="true"></i></button>
+            </div>
+
+            <div class="quiz-body" id="quizBody">
+                <div class="quiz-progress">
+                    <div class="quiz-progress-bar">
+                        <div class="quiz-progress-fill" id="quizProgressFill"></div>
+                    </div>
+                    <div class="quiz-progress-text" id="quizProgressText">0 / 10</div>
+                </div>
+
+                <div class="quiz-question" data-question="1" data-type="choice" data-correct="0">
+                    <h4><span>1.</span> Какой процент мировых выбросов приходится на энергетику?</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" data-index="0"><span class="option-marker">А</span><span>75%</span></div>
+                        <div class="quiz-option" data-index="1"><span class="option-marker">Б</span><span>40%</span></div>
+                        <div class="quiz-option" data-index="2"><span class="option-marker">В</span><span>50%</span></div>
+                    </div>
+                </div>
+
+                <div class="quiz-question" data-question="2" data-type="choice" data-correct="1">
+                    <h4><span>2.</span> Какая доля мировых выбросов CO₂ связана со зданиями?</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" data-index="0"><span class="option-marker">А</span><span>20%</span></div>
+                        <div class="quiz-option" data-index="1"><span class="option-marker">Б</span><span>40%</span></div>
+                        <div class="quiz-option" data-index="2"><span class="option-marker">В</span><span>60%</span></div>
+                    </div>
+                </div>
+
+                <div class="quiz-question" data-question="3" data-type="choice" data-correct="2">
+                    <h4><span>3.</span> Что используется в промышленности как замена угля согласно стратегии сайта?</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" data-index="0"><span class="option-marker">А</span><span>Природный газ</span></div>
+                        <div class="quiz-option" data-index="1"><span class="option-marker">Б</span><span>Солнечные панели</span></div>
+                        <div class="quiz-option" data-index="2"><span class="option-marker">В</span><span>Зелёный водород</span></div>
+                    </div>
+                </div>
+
+                <div class="quiz-question" data-question="4" data-type="choice" data-correct="1">
+                    <h4><span>4.</span> Для каких дистанций велосипед считается идеальным средством передвижения?</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" data-index="0"><span class="option-marker">А</span><span>До 3 км</span></div>
+                        <div class="quiz-option" data-index="1"><span class="option-marker">Б</span><span>До 7 км</span></div>
+                        <div class="quiz-option" data-index="2"><span class="option-marker">В</span><span>До 15 км</span></div>
+                    </div>
+                </div>
+
+                <div class="quiz-question" data-question="5" data-type="choice" data-correct="0">
+                    <h4><span>5.</span> Какой процент климатических проблем решает отказ от ископаемого топлива?</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" data-index="0"><span class="option-marker">А</span><span>80%</span></div>
+                        <div class="quiz-option" data-index="1"><span class="option-marker">Б</span><span>50%</span></div>
+                        <div class="quiz-option" data-index="2"><span class="option-marker">В</span><span>100%</span></div>
+                    </div>
+                </div>
+
+                <div class="quiz-question" data-question="6" data-type="choice" data-correct="2">
+                    <h4><span>6.</span> Из чего предлагается создавать биопластики согласно стратегии циркулярной экономики?</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" data-index="0"><span class="option-marker">А</span><span>Из кукурузного крахмала</span></div>
+                        <div class="quiz-option" data-index="1"><span class="option-marker">Б</span><span>Из соевых бобов</span></div>
+                        <div class="quiz-option" data-index="2"><span class="option-marker">В</span><span>Из водорослей</span></div>
+                    </div>
+                </div>
+
+                <div class="quiz-question" data-question="7" data-type="choice" data-correct="1">
+                    <h4><span>7.</span> Какие природные объекты восстанавливаются как естественные поглотители углерода?</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" data-index="0"><span class="option-marker">А</span><span>Горные хребты и пустыни</span></div>
+                        <div class="quiz-option" data-index="1"><span class="option-marker">Б</span><span>Мангровые леса и болота</span></div>
+                        <div class="quiz-option" data-index="2"><span class="option-marker">В</span><span>Реки и озёра</span></div>
+                    </div>
+                </div>
+
+                <div class="quiz-question" data-question="8" data-type="choice" data-correct="0">
+                    <h4><span>8.</span> Сколько миллионов тонн пластика попадает в окружающую среду ежегодно?</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" data-index="0"><span class="option-marker">А</span><span>8 миллионов тонн</span></div>
+                        <div class="quiz-option" data-index="1"><span class="option-marker">Б</span><span>3 миллиона тонн</span></div>
+                        <div class="quiz-option" data-index="2"><span class="option-marker">В</span><span>15 миллионов тонн</span></div>
+                    </div>
+                </div>
+
+                <div class="quiz-question" data-question="9" data-type="choice" data-correct="2">
+                    <h4><span>9.</span> Какой газ производит животноводство, нанося вред климату?</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" data-index="0"><span class="option-marker">А</span><span>Углекислый газ (CO₂)</span></div>
+                        <div class="quiz-option" data-index="1"><span class="option-marker">Б</span><span>Азот (N₂)</span></div>
+                        <div class="quiz-option" data-index="2"><span class="option-marker">В</span><span>Метан (CH₄)</span></div>
+                    </div>
+                </div>
+
+                <div class="quiz-question" data-question="10" data-type="choice" data-correct="0">
+                    <h4><span>10.</span> Какой энергетический класс бытовой техники рекомендуется на сайте?</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" data-index="0"><span class="option-marker">А</span><span>А+++</span></div>
+                        <div class="quiz-option" data-index="1"><span class="option-marker">Б</span><span>А+</span></div>
+                        <div class="quiz-option" data-index="2"><span class="option-marker">В</span><span>В+</span></div>
+                    </div>
+                </div>
+
+                <div class="quiz-actions">
+                    <button class="quiz-btn quiz-btn-primary" id="quizSubmit"><i class="fas fa-check-circle"></i> Узнать результат</button>
+                    <button class="quiz-btn quiz-btn-secondary" id="quizReset" style="display:none;"><i class="fas fa-redo"></i> Пройти заново</button>
+                </div>
+            </div>
+
+            <div class="quiz-results" id="quizResults">
+                <div class="results-circle" id="resultsCircle"><span class="score-num" id="scoreNum">0/10</span><span class="score-label">правильных</span></div>
+                <div class="results-message" id="resultsMessage"></div>
+                <div class="results-detail" id="resultsDetail"></div>
+                <div class="quiz-actions">
+                    <button class="quiz-btn quiz-btn-primary" id="quizResetFromResults"><i class="fas fa-redo"></i> Попробовать снова</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================
+        // 0. ПЕРЕКЛЮЧЕНИЕ ТЕМЫ
+        // ============================
+        const themeToggle = document.getElementById('theme-toggle');
+        const body = document.body;
+        const themeIcon = themeToggle.querySelector('i');
+
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+            body.classList.add('dark-theme');
+            themeIcon.classList.remove('fa-moon');
+            themeIcon.classList.add('fa-sun');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('dark-theme');
+            const isDark = body.classList.contains('dark-theme');
+            if (isDark) {
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+                localStorage.setItem('theme', 'light');
+            }
+        });
+
+        // ============================
+        // 1. ОСНОВНЫЕ СКРИПТЫ
+        // ============================
+        const textToType = "Единая стратегия для жизни";
+        const typeContainer = document.getElementById('typed-text');
+        let typeIndex = 0;
+        function typeWriter() {
+            if (typeIndex < textToType.length) {
+                typeContainer.textContent += textToType.charAt(typeIndex);
+                typeIndex++;
+                setTimeout(typeWriter, 100);
+            }
+        }
+        window.addEventListener('load', () => {
+            typeWriter();
+            initEcoCursor();
+        });
+
+        const progressBar = document.getElementById('progress-bar');
+        const header = document.getElementById('header');
+        const scrollTopBtn = document.getElementById('scroll-top');
+        let ticking = false;
+
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                requestAnimationFrame(() => {
+                    const scrollTop = window.scrollY;
+                    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                    progressBar.style.width = (scrollTop / docHeight * 100) + '%';
+                    header.classList.toggle('scrolled', scrollTop > 50);
+                    scrollTopBtn.classList.toggle('visible', scrollTop > 500);
+                    ticking = false;
+                });
+                ticking = true;
+            }
+        });
+
+        scrollTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+        const burgerMenu = document.getElementById('burgerMenu');
+        const headerRight = document.getElementById('headerRight');
+        burgerMenu.addEventListener('click', () => headerRight.classList.toggle('active'));
+        document.querySelectorAll('#navMenu a').forEach(a => {
+            a.addEventListener('click', () => headerRight.classList.remove('active'));
+        });
+
+        let countersAnimated = false;
+        const observerOptions = { threshold: 0.2 };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+
+                    if (entry.target.classList.contains('stats-section') && !countersAnimated) {
+                        countersAnimated = true;
+                        document.querySelectorAll('.stat-number').forEach(counter => {
+                            const target = +counter.dataset.target;
+                            const updateCount = () => {
+                                const current = +counter.innerText;
+                                const increment = target / 60;
+                                if (current < target) {
+                                    counter.innerText = Math.ceil(current + increment);
+                                    setTimeout(updateCount, 30);
+                                } else {
+                                    counter.innerText = target;
+                                }
+                            };
+                            updateCount();
+                        });
+                    }
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.stats-section, .strategy-card, .action-card, .sector-card').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(40px)';
+            el.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
+            observer.observe(el);
+        });
+
+        const transportSteps = document.querySelectorAll('.transport-step');
+        const transportObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const stepIndex = [...transportSteps].indexOf(entry.target);
+                    setTimeout(() => entry.target.classList.add('visible'), stepIndex * 150);
+                    transportObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+        transportSteps.forEach(step => transportObserver.observe(step));
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                const target = document.querySelector(targetId);
+                if (target) {
+                    const headerHeight = header.offsetHeight;
+                    const offsetPosition = target.getBoundingClientRect().top + window.pageYOffset - headerHeight - 20;
+                    window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+                }
+            });
+        });
+
+        // ============================
+        // 2. СИМУЛЯЦИЯ ПЛАНЕТЫ
+        // ============================
+        const slider = document.getElementById('futureSlider');
+        const simTemp = document.getElementById('sim-temp');
+        const simSea = document.getElementById('sim-sea');
+        const simForest = document.getElementById('sim-forest');
+
+        const planetOcean = document.getElementById('planetOcean');
+        const planetLand = document.getElementById('planetLand');
+        const planetAtmosphere = document.getElementById('planetAtmosphere');
+        const planetGlow = document.getElementById('planetGlow');
+        const iceTop = document.getElementById('iceTop');
+        const iceBottom = document.getElementById('iceBottom');
+
+        function updateSimulation(value) {
+            const effort = value / 100;
+            
+            const temp = (4.0 - effort * 2.5).toFixed(1);
+            const sea = Math.floor(50 - effort * 35);
+            const forest = Math.floor(20 + effort * 25);
+
+            simTemp.innerText = `+${temp}°C`;
+            simSea.innerText = `+${sea} см`;
+            simForest.innerText = `${forest}%`;
+
+            const tempColor = temp > 3 ? '#ff7675' : temp > 2 ? '#fdcb6e' : '#00b894';
+            simTemp.style.color = tempColor;
+            const seaColor = sea > 35 ? '#ff7675' : sea > 20 ? '#fdcb6e' : '#00b894';
+            simSea.style.color = seaColor;
+            const forestColor = forest < 25 ? '#ff7675' : forest < 35 ? '#fdcb6e' : '#00b894';
+            simForest.style.color = forestColor;
+
+            const oceanHue = 190 + (effort * 10);
+            const oceanSat = 30 + (effort * 40);
+            const oceanLight = 20 + (effort * 30);
+            planetOcean.style.background = `hsl(${oceanHue}, ${oceanSat}%, ${oceanLight}%)`;
+
+            const landHueRotate = (1 - effort) * 80;
+            const landBrightness = 0.6 + (effort * 0.4);
+            const landSaturate = 0.5 + (effort * 0.8);
+            planetLand.style.filter = `brightness(${landBrightness}) saturate(${landSaturate}) hue-rotate(${landHueRotate}deg)`;
+            planetLand.style.opacity = 0.5 + (effort * 0.4);
+
+            const iceScale = 0.1 + (effort * 0.9);
+            const iceOpacity = Math.max(0, effort);
+            iceTop.style.transform = `scaleY(${iceScale})`;
+            iceBottom.style.transform = `scaleY(${iceScale})`;
+            iceTop.style.opacity = iceOpacity;
+            iceBottom.style.opacity = iceOpacity;
+
+            if (effort < 0.3) {
+                planetAtmosphere.style.boxShadow = `inset -10px -10px 30px rgba(0,0,0,0.6), 0 0 30px rgba(150, 50, 50, 0.4)`;
+                planetGlow.style.boxShadow = `0 0 40px 10px rgba(150, 50, 50, 0.2)`;
+            } else if (effort < 0.7) {
+                planetAtmosphere.style.boxShadow = `inset -10px -10px 30px rgba(0,0,0,0.5), 0 0 30px rgba(200, 200, 100, 0.2)`;
+                planetGlow.style.boxShadow = `0 0 40px 10px rgba(200, 200, 100, 0.1)`;
+            } else {
+                planetAtmosphere.style.boxShadow = `inset -10px -10px 30px rgba(0,0,0,0.4), 0 0 30px rgba(100, 200, 255, 0.2)`;
+                planetGlow.style.boxShadow = `0 0 40px 10px rgba(100, 200, 255, 0.2)`;
+            }
+        }
+
+        slider.addEventListener('input', e => updateSimulation(e.target.value));
+        updateSimulation(20);
+
+        function initEcoCursor() {
+            if (window.innerWidth < 768 || 'ontouchstart' in window) return;
+            const colors = ['#2a9d8f', '#1a5f7a', '#76c893', '#52b788'];
+            let particleCount = 0;
+            const MAX_PARTICLES = 20;
+            let lastMove = 0;
+            const THROTTLE_MS = 50;
+
+            document.addEventListener('mousemove', e => {
+                const now = Date.now();
+                if (now - lastMove < THROTTLE_MS) return;
+                lastMove = now;
+
+                if (Math.random() > 0.6 && particleCount < MAX_PARTICLES) {
+                    particleCount++;
+                    const particle = document.createElement('div');
+                    particle.className = 'eco-particle';
+                    const size = Math.random() * 6 + 4;
+                    particle.style.left = e.clientX + 'px';
+                    particle.style.top = e.clientY + 'px';
+                    particle.style.width = size + 'px';
+                    particle.style.height = size + 'px';
+                    particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    document.body.appendChild(particle);
+                    setTimeout(() => { particle.remove(); particleCount--; }, 1000);
+                }
+            });
+        }
+
+        const tiltCards = document.querySelectorAll('.tilt-card');
+        tiltCards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const xCenter = rect.width / 2;
+                const yCenter = rect.height / 2;
+                const rotateX = ((y - yCenter) / yCenter) * -5;
+                const rotateY = ((x - xCenter) / xCenter) * 5;
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+            });
+            card.addEventListener('mouseleave', () => card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale(1)');
+        });
+
+        // ============================
+        // 3. МОДАЛЬНЫЕ ОКНА «ПОДРОБНО»
+        // ============================
+        const detailModals = {
+            energy: document.getElementById('detailEnergy'),
+            economy: document.getElementById('detailEconomy'),
+            nature: document.getElementById('detailNature')
+        };
+
+        // Открытие по кнопкам в карточках
+        document.querySelectorAll('.card-detail-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const key = btn.dataset.detail;
+                if (detailModals[key]) {
+                    detailModals[key].classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                }
+            });
+        });
+
+        // Закрытие: крестик
+        document.querySelectorAll('.detail-close').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const overlay = btn.closest('.detail-overlay');
+                overlay.classList.remove('active');
+                document.body.style.overflow = '';
+            });
+        });
+
+        // Закрытие: клик по фону
+        Object.values(detailModals).forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    overlay.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+            });
+        });
+
+        // Закрытие: Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                Object.values(detailModals).forEach(overlay => {
+                    if (overlay.classList.contains('active')) {
+                        overlay.classList.remove('active');
+                        document.body.style.overflow = '';
+                    }
+                });
+                // Также закрываем тест
+                const quizOv = document.getElementById('quizOverlay');
+                if (quizOv.classList.contains('active')) {
+                    quizOv.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+            }
+        });
+
+        // ============================
+        // 4. ТЕСТ ПО ЭКОЛОГИИ
+        // ============================
+        const quizOverlay = document.getElementById('quizOverlay');
+        const quizModal = document.getElementById('quizModal');
+        const quizBody = document.getElementById('quizBody');
+        const quizResults = document.getElementById('quizResults');
+        const quizProgressFill = document.getElementById('quizProgressFill');
+        const quizProgressText = document.getElementById('quizProgressText');
+
+        const TOTAL_QUESTIONS = 10;
+        let answeredChoices = {};
+
+        document.getElementById('openQuizBtn').addEventListener('click', () => {
+            quizOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+
+        function closeQuiz() {
+            quizOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        document.getElementById('quizClose').addEventListener('click', closeQuiz);
+        quizOverlay.addEventListener('click', e => { if (e.target === quizOverlay) closeQuiz(); });
+
+        document.querySelectorAll('.quiz-question[data-type="choice"]').forEach(question => {
+            const options = question.querySelectorAll('.quiz-option');
+            options.forEach(option => {
+                option.addEventListener('click', () => {
+                    if (option.classList.contains('disabled')) return;
+                    options.forEach(o => o.classList.remove('selected'));
+                    option.classList.add('selected');
+                    const qNum = question.dataset.question;
+                    answeredChoices[qNum] = +option.dataset.index;
+                    updateProgress();
+                });
+            });
+        });
+
+        function updateProgress() {
+            const answeredCount = Object.keys(answeredChoices).length;
+            quizProgressFill.style.width = (answeredCount / TOTAL_QUESTIONS * 100) + '%';
+            quizProgressText.textContent = `${answeredCount} / ${TOTAL_QUESTIONS}`;
+        }
+
+        document.getElementById('quizSubmit').addEventListener('click', submitQuiz);
+
+        function submitQuiz() {
+            let correct = 0;
+            document.querySelectorAll('.quiz-question[data-type="choice"]').forEach(question => {
+                const qNum = question.dataset.question;
+                const correctIdx = +question.dataset.correct;
+                const options = question.querySelectorAll('.quiz-option');
+                
+                options.forEach(o => o.classList.add('disabled'));
+                options[correctIdx].classList.add('correct');
+
+                if (answeredChoices[qNum] !== undefined) {
+                    if (answeredChoices[qNum] === correctIdx) {
+                        correct++;
+                        question.classList.add('answered-correct');
+                    } else {
+                        options[answeredChoices[qNum]].classList.add('wrong');
+                        question.classList.add('answered-wrong');
+                    }
+                } else {
+                    question.classList.add('answered-wrong');
+                }
+            });
+
+            document.getElementById('quizSubmit').style.display = 'none';
+            document.getElementById('quizReset').style.display = 'inline-flex';
+
+            showResults(correct);
+            quizModal.scrollTop = 0;
+        }
+
+        function showResults(correct) {
+            const pct = Math.round(correct / TOTAL_QUESTIONS * 100);
+            document.getElementById('scoreNum').textContent = `${correct}/${TOTAL_QUESTIONS}`;
+            document.getElementById('resultsCircle').style.setProperty('--score-pct', pct + '%');
+            
+            const msgEl = document.getElementById('resultsMessage');
+            const detailEl = document.getElementById('resultsDetail');
+            
+            if (pct === 100) { 
+                msgEl.textContent = 'Отлично! Ты отлично знаешь материал сайта'; 
+                detailEl.textContent = 'Все ответы верны — ты настоящий эксперт стратегии «Чистая планета»!'; 
+            } else if (pct >= 70) { 
+                msgEl.textContent = 'Хороший результат!'; 
+                detailEl.textContent = 'Ты хорошо усвоил основные положения, но некоторые детали стоит повторить.'; 
+            } else if (pct >= 40) {
+                msgEl.textContent = 'Неплохо, но есть пробелы';
+                detailEl.textContent = 'Перечитай разделы «Стратегии», «Решения по отраслям» и «Транспортная иерархия».'; 
+            } else { 
+                msgEl.textContent = 'Стоит перечитать материал'; 
+                detailEl.textContent = 'Просмотри все секции сайта внимательно и попробуй пройти тест снова.'; 
+            }
+
+            quizResults.classList.add('active');
+        }
+
+        function resetQuiz() {
+            answeredChoices = {};
+            document.querySelectorAll('.quiz-question[data-type="choice"]').forEach(q => {
+                q.classList.remove('answered-correct', 'answered-wrong');
+                q.querySelectorAll('.quiz-option').forEach(o => o.classList.remove('selected', 'correct', 'wrong', 'disabled'));
+            });
+            quizProgressFill.style.width = '0%';
+            quizProgressText.textContent = '0 / 10';
+            document.getElementById('quizSubmit').style.display = 'inline-flex';
+            document.getElementById('quizReset').style.display = 'none';
+            quizResults.classList.remove('active');
+            quizModal.scrollTop = 0;
+        }
+        
+        document.getElementById('quizReset').addEventListener('click', resetQuiz);
+        document.getElementById('quizResetFromResults').addEventListener('click', resetQuiz);
+    </script>
+</body>
+</html>
